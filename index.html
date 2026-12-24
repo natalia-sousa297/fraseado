@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fraseado baixo e violão</title>
+<meta name="claude:search" content="Aplicativo em português para contrabaixo, violão e guitarra. Gera frases de baixo com som e tablatura, traz 60 frases prontas e mostra várias formas de cada acorde pelo braço, com filtro sem pestana, sistema CAGED, inversões e sequências com formas próximas. Visual vermelho com braço de madeira escura. Gerador de licks e dicionário de acordes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1512">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a0f0d);--ink:light-dark(#241210,#fbeee8);--soft:light-dark(#6b524c,#c9aea6);--line:light-dark(#b9a59f,#6e5049);--tint:light-dark(#f8e9e4,#2e1b17);--red:light-dark(#c22d20,#a32519);--link:light-dark(#b0261a,#ff9c8c);--wood:#2a1512;--sun:#ffcb45;--sus:light-dark(#f3b9ae,#74342a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+header,.band{padding-inline:max(16px,calc((100vw - 1200px)/2))}
+header{background:var(--wood);color:#fff;display:flex;align-items:center;gap:10px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 6px}
+header b{font-size:22px;flex:1}
+header svg{width:34px;height:34px}
+h1,h2{line-height:1.05;margin:0;font-weight:700}h1{font-size:32px}h2{font-size:26px}h3{margin:0;font-size:19px;line-height:1.2}
+p{margin:0;max-width:68ch}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer;background:var(--tint);color:var(--ink)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.round{width:44px;min-height:44px;border-radius:50%;padding:0;background:#ffffff1f;color:#fff;display:grid;place-items:center}
+.round svg{width:22px;height:22px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{background:var(--sun);color:#2a1512}
+.wood{background:var(--wood);color:#fff}
+.neck{display:block;width:100%}
+label{display:block;font-size:15px;font-weight:600}
+select,input[type=text],textarea{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;margin-top:4px;font-weight:500;text-overflow:ellipsis}
+.panel{background:var(--red);color:#fff;padding-block:22px 24px}
+.panel select{border-color:transparent}
+.panel button:not(.go){background:#2a1512;color:#fff}.panel button[aria-pressed=true]{background:#fff;color:#2a1512}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bpm{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:4px 12px;align-items:center;margin-block:14px 18px}
+.bpm output{grid-column:1/-1;text-align:center;font-size:40px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.bpm button{padding:0;font-size:24px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sun);margin:0}
+.player{padding-block:22px;display:grid;gap:16px}
+.player .head p{color:var(--soft)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tab{display:block;width:100%}
+.tab text{font-size:17px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.tab .c{font-size:14px;font-weight:500;fill:var(--soft)}
+.tab .a{font-size:13px;fill:var(--link)}
+.tab .bg{fill:var(--bg)}.tab .on .bg{fill:var(--sun)}.tab .on text{fill:#2a1512}
+.neck text{font:700 14px "Familjen Grotesk",sans-serif;text-anchor:middle;dominant-baseline:central;fill:#2a1512}
+.neck .num{fill:#d9b9ae;font-weight:500}
+.neck .on circle{fill:#fff;stroke:#fff;stroke-width:7}
+.notes{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft)}.notes b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.col{padding:0;overflow:hidden;text-align:left;color:#fff;background:var(--c);min-height:148px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;border-radius:14px}
+.col svg{position:absolute;inset:-6px auto auto -8px;width:125%;height:auto}
+.col span{position:relative;background:#2a1512;padding:9px 12px;width:100%;line-height:1.2;min-height:50px;display:flex;align-items:center}
+.col[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 0 0 3px var(--ink)}.col[aria-pressed=true] span{background:#fff;color:#2a1512}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.chips button{padding:0}
+.lv{margin-top:14px;font-weight:600}
+.pad{padding-block:24px}
+.tip{background:var(--tint);border-radius:12px;padding:14px 16px}
+.saved{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0}
+.saved li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;padding-block:12px;border-top:1px solid var(--line)}
+.saved p{grid-column:1/-1;color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+nav a{padding-inline:2px}nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--wood);display:flex;justify-content:center;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav a{flex:1;max-width:220px;min-height:54px;border-radius:12px;color:#fff;text-decoration:none;display:grid;place-items:center;align-content:center;font-weight:600;font-size:14px;line-height:1.2}
+nav svg{width:24px;height:24px}
+nav a[aria-current]{background:var(--sun);color:#2a1512}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);max-width:560px;width:calc(100% - 32px);padding:24px}dialog::backdrop{background:#000a}
+dialog p{margin-block:10px}
+#toast{position:fixed;z-index:9;left:50%;translate:-50% 0;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 32px)}
+#toast button{min-height:44px;background:var(--bg);color:var(--ink)}
+@media(min-width:640px){.cols{grid-template-columns:repeat(4,minmax(0,1fr))}.col{min-height:170px}.opts{grid-template-columns:repeat(2,minmax(0,280px))}}
+@media(min-width:960px){#gerador .split{display:grid;grid-template-columns:400px minmax(0,1fr);background:linear-gradient(90deg,var(--red) 50%,var(--bg) 50%)}#gerador .split{padding-inline:max(16px,calc((100vw - 1200px)/2))}#gerador .split .panel{padding-inline:0 28px}#gerador .split .player{padding-inline:32px 0;background:var(--bg);align-content:start}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:18px}.panel .seg button{padding:4px;font-size:15px}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.ch{border-radius:14px;background:var(--tint);padding:10px;display:flex;flex-direction:column;gap:4px}
+.ch.sel{box-shadow:0 0 0 3px var(--ink)}
+.ch>button:first-child{background:none;padding:4px 0;color:inherit;display:block;width:100%}
+.ch strong{display:block;font-size:19px;line-height:1.2}.ch p{font-size:14px;line-height:1.3;color:var(--soft);flex:1}
+.ch svg{display:block;width:100%;max-width:170px;margin:auto}.ch svg text{font:700 13px "Familjen Grotesk",sans-serif;text-anchor:middle;dominant-baseline:central}
+.ch .sv{background:var(--bg);font-size:15px;padding:4px}.ch .sv[aria-pressed=true]{background:var(--ink)}
+.reg{margin-top:24px}.stackd{display:grid;gap:14px}
+@media(max-width:380px){.chs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c22d20"/><path d="M5 9h24M5 14.5h24M5 20h24M5 25.500h24" stroke="#fff" stroke-width="1.600"/><circle cx="12" cy="20" r="4.500" fill="#ffcb45"/><circle cx="22.500" cy="9" r="4.500" fill="#ffcb45"/></svg>
+<b>Fraseado</b>
+<button class="round" id="theme" aria-label="Alternar tema claro e escuro"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg></button>
+<button class="round" id="help" aria-label="Ajuda"><svg class="i" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300M12 18.500v.01"/></svg></button>
+</header>
+<main>
+<section id="gerador">
+ <div class="wood band"><svg class="neck" id="g-neck" role="img" aria-label="Notas da frase no braço do baixo"></svg></div>
+ <div class="split">
+ <div class="panel band">
+  <h1>Gerador de frases</h1>
+  <div id="g-bpm"></div>
+  <div class="grid">
+   <label class="wide">Escala<select id="scale"></select></label>
+   <label>Tonalidade<select id="root"></select></label>
+   <label>Dificuldade<select id="level"><option value="0">Iniciante</option><option value="1">Intermediário</option><option value="2">Avançado</option></select></label>
+   <label>Compassos<select id="bars"><option>1</option><option>2</option><option>4</option></select></label>
+   <label>Casa inicial<select id="start"></select></label>
+   <button class="go" id="gen">Gerar variação</button>
+   <button id="g-play2">Ouvir frase</button>
+   <button id="keep" aria-pressed="false">Manter ritmo</button>
+   <button id="undo">Frase anterior</button>
+  </div>
+ </div>
+ <div class="player band" id="g-player"></div>
+ </div>
+</section>
+<section id="biblioteca" hidden>
+ <div class="band pad"><h1>60 frases prontas para baixo</h1><div class="cols" id="cols"></div><div id="chips"></div></div>
+ <div class="wood band"><svg class="neck" id="l-neck" role="img" aria-label="Notas da frase no braço do baixo"></svg></div>
+ <div class="panel band" style="padding-block:4px"><div id="l-bpm"></div></div>
+ <div class="player band" id="l-player"></div>
+</section>
+<section id="acordes" hidden>
+ <div class="wood band"><svg class="neck" id="a-neck" role="img" aria-label="Notas do acorde no braço do violão"></svg></div>
+ <div class="panel band">
+  <h1 style="margin-bottom:14px">Acordes sem limites</h1>
+  <div class="seg" id="a-seg"><button data-v="formas">Formas</button><button data-v="caged">CAGED</button><button data-v="seq">Sequência</button><button data-v="salvos">Salvos</button></div>
+  <div class="grid" id="a-pick"><label>Acorde<select id="a-root"></select></label><label>Tipo<select id="a-q"></select></label></div>
+  <div id="a-seqbox" class="stackd">
+   <label>Acordes da música, separados por espaço<input type="text" id="a-seq" autocapitalize="off" autocomplete="off" spellcheck="false" style="border-color:transparent"></label>
+   <div class="grid"><label>Exemplos<select id="a-pre"></select></label><label>Região do braço<select id="a-reg"><option value="1">Casas 0 a 4</option><option value="5">Casas 4 a 8</option><option value="9">Casas 8 a 12</option></select></label></div>
+   <div id="a-bpm"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="go" id="a-neckplay">Ouvir</button><button id="a-arp">Dedilhar</button><button id="a-again">Outra sugestão</button><button id="a-sp" aria-pressed="true">Sem pestana</button><button id="a-el" aria-pressed="false">Som de guitarra</button></div>
+ </div>
+ <div class="band pad"><div class="row" id="a-fil"></div>
+  <label style="max-width:280px;margin-top:14px">Mostrar nos diagramas<select id="a-lab"><option value="d">Dedos</option><option value="n">Notas</option><option value="g">Graus</option></select></label>
+  <div id="a-out" aria-live="off"></div></div>
+</section>
+<section id="estudo" hidden>
+ <div class="band pad"><h1>Área de estudo</h1></div>
+ <div class="wood band pad">
+  <h2>Mapa da escala</h2>
+  <div class="opts" style="margin-block:14px"><label>Escala<select id="m-scale" style="border:0"></select></label><label>Tonalidade<select id="m-root" style="border:0"></select></label></div>
+  <div class="scroll" tabindex="0" aria-label="Braço do baixo, da corda solta à casa 12"><svg class="neck" id="m-neck" style="min-width:680px" role="img" aria-label="Notas da escala no braço"></svg></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="m-play">Ouvir escala</button><button id="m-deg" aria-pressed="false">Mostrar graus</button><button id="m-gen">Gerar frase nesta escala</button></div>
+ </div>
+ <div class="band pad"><h2>Frases salvas</h2><p id="empty" style="margin-top:10px">Nenhuma frase salva ainda. Toque em “Salvar” em uma frase do gerador ou da biblioteca para guardá-la aqui.</p><ul class="saved" id="saved"></ul>
+ <details style="margin-top:22px"><summary style="min-height:44px;cursor:pointer;font-weight:600">Cópia de segurança</summary><p>As frases ficam guardadas neste navegador. Copie o código para guardar ou levar a outro aparelho e cole aqui para restaurar.</p><label style="margin-top:10px">Código<textarea id="code" rows="3"></textarea></label><div class="row" style="margin-top:8px"><button id="exp">Copiar código</button><button id="imp">Restaurar do código</button></div></details></div>
+</section>
+</main>
+<nav aria-label="Principal">
+<a href="#gerador"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Gerador</a>
+<a href="#biblioteca"><svg class="i" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 4.500l4 15"/></svg>Biblioteca</a>
+<a href="#acordes"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14M5 4v16M9.700 4v16M14.300 4v16M19 4v16M5 12h14M5 20h14"/><circle cx="9.700" cy="8" r="1.600"/><circle cx="14.300" cy="16" r="1.600"/></svg>Acordes</a>
+<a href="#estudo"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>Estudo</a>
+</nav>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Como usar</h2>
+<p><b>Gerador.</b> Escolha escala, tom, dificuldade e casa inicial. “Gerar variação” cria outra frase. “Manter ritmo” troca as notas e conserva o ritmo.</p>
+<p><b>Tocar.</b> “Clique” liga o metrônomo e “Contagem” dá um compasso de entrada. Desligue “Som do baixo” para tocar sozinho sobre o clique.</p>
+<p><b>Acelerar.</b> A frase se repete e o andamento sobe a cada quatro voltas, até 240 BPM.</p>
+<p><b>Tablatura.</b> As linhas são as cordas G, D, A e E, da mais aguda à mais grave, e o número é a casa. A faixa após o número mostra quanto a nota dura.</p>
+<p><b>Acordes.</b> Nos diagramas, a corda mais grave fica à esquerda. O × indica corda abafada e o ○, corda solta. Os números são os dedos: 1 indicador, 2 médio, 3 anelar, 4 mínimo.</p>
+<p><b>Símbolos.</b> H: hammer-on. P: pull-off. Linha inclinada: slide. T: trinado. X: nota fantasma, com a corda abafada.</p>
+<button class="go" id="dclose">Entendi</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="frases.js"></script>
+<script src="app.js"></script>
+<script src="acordes.js"></script>
+</body></html>
