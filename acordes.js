@@ -1,7 +1,9 @@
 // Acordes para violão e guitarra: formas pelo braço, CAGED, sequências e acordes salvos.
 {
 const F=window.fraseado,{st,save,mod,pretty,esc,toast,KM,KJ,LT,LP,DEG}=F,$=i=>document.getElementById(i),v=st.vl;
-const T=[40,45,50,55,59,64]; // E A D G B E, da mais grave à mais aguda
+const STD=[40,45,50,55,59,64]; // E A D G B E, da mais grave à mais aguda
+let cT=F.tunOf('g'); // afinação atual
+const shift=T=>T.every((x,i)=>x-STD[i]===T[0]-STD[0])?T[0]-STD[0]:null; // deslocada por igual?
 // iv: semitons, dg: graus, opt: a quinta pode ser omitida, m: família menor, alt: trocas comuns
 const Q={'':{n:'maior',iv:[0,4,7],dg:[1,3,5],alt:['add9','6','7M','sus2','sus4']},
  m:{n:'menor',m:1,iv:[0,3,7],dg:[1,3,5],alt:['m7','madd9','m6','sus2']},
@@ -37,16 +39,16 @@ function hand(fr){
  return{fg,bar,n:o.length+(bar?1:0),span,m}}
 // Formas abertas consagradas: contam como confortáveis mesmo com dedos afastados
 const CLASS=new Set('x32010 320003 xx0232 x02220 022100 x02210 022000 xx0231 x32310 x02020 320001 020100 xx0212 x21202 x02010 022030 xx0211 x32000 xx0222 x02120 320002 x32030 xx0230 x02200 xx0233 x02230 022200 xx3211 xx3210'.split(' '));
-function info(r,q,fr){
+function info(r,q,fr,T=cT){
  const h=hand(fr);if(!h)return null;const on=fr.map((f,s)=>f<0?-1:s).filter(s=>s>=0),inner=fr.slice(on[0],on.at(-1)+1).filter(f=>f<0).length;
- const cl=CLASS.has(fr.map(f=>f<0?'x':f).join('')),o=fr.map((f,s)=>({f,s,g:h.fg[s]})).filter(x=>x.g&&!(h.bar&&x.g===1)).sort((a,b)=>a.g-b.g);
+ const cl=shift(T)!==null&&CLASS.has(fr.map(f=>f<0?'x':f).join('')),o=fr.map((f,s)=>({f,s,g:h.fg[s]})).filter(x=>x.g&&!(h.bar&&x.g===1)).sort((a,b)=>a.g-b.g);
  // mão torcida: dedos vizinhos em cordas distantes, ou na mesma casa com cordas no meio
  let tw=0;for(let i=1;i<o.length;i++){const g=Math.abs(o[i].s-o[i-1].s);tw+=Math.max(0,g-2)*.7+(o[i].f===o[i-1].f&&g>2?1.2:0);if(i>1&&(o[i].s-o[i-1].s)*(o[i-1].s-o[i-2].s)<0&&g>2)tw+=.6}
  const wide=h.bar?h.bar.b-h.bar.a+1:0,d=(wide>3?3.6:wide?1.6:0)+h.n*.6+(h.n>3?.6:0)+h.span*.5+(h.span>2?.8:0)+inner*.8+(wide>3&&h.m<3?.8:0)+(cl?0:tw);
  const bass=(T[on[0]]+fr[on[0]])%12,has5=fr.some((f,s)=>f>=0&&mod(T[s]+f-r,12)===Q[q].iv[2]);
- return{r,q,fr,...h,wide,d,on,inner,bass,inv:bass!==r,pos:h.m||0,open:fr.includes(0),cost:d+(bass!==r?1.6:0)+(6-on.length)*.75+(on.length<4?1.2:0)+inner+(Q[q].iv.length>3&&!has5?.4:0)-(cl&&bass===r?2:0),cl}}
+ return{r,q,fr,T,...h,wide,d,on,inner,bass,inv:bass!==r,pos:h.m||0,open:fr.includes(0),cost:d+(bass!==r?1.6:0)+(6-on.length)*.75+(on.length<4?1.2:0)+inner+(Q[q].iv.length>3&&!has5?.4:0)-(cl&&bass===r?2:0),cl}}
 const mem={};
-function voicings(r,q){const K=r+'|'+q;if(mem[K])return mem[K];
+function voicings(r,q){const T=cT,K=r+'|'+q+'|'+T;if(mem[K])return mem[K];
  const iv=Q[q].iv,need=iv.filter((_,i)=>!(Q[q].opt&&Q[q].dg[i]===5)),ok=iv.map(i=>(r+i)%12),best=new Map(),fr=[];
  const rec=(s,lo,hi)=>{
   if(s===6){const on=fr.filter(f=>f>=0).length;if(on<3||lo>12)return;
@@ -64,14 +66,14 @@ const CG={'':{C:['x32010','xx201x'],A:['x02220','xx222x'],G:['320003','320xxx'],
  m:{C:['x3101x','x310xx'],A:['x02210','xx221x'],G:['31003x','310xxx'],E:['022000','xx200x'],D:['xx0231','xx0231']},
  7:{C:['x32310','x3231x'],A:['x02020','x0202x'],G:['320001','xx0001'],E:['020100','0x010x'],D:['xx0212','xx0212']}};
 const CR={C:0,A:9,G:7,E:4,D:2},cfam=q=>q==='7'||q==='9'||q==='7sus4'?'7':Q[q].m?'m':'';
-function caged(r,q){const k=cfam(q);return Object.entries(CG[k]).map(([s,[a,b]])=>{const d=mod(r-CR[s],12),mk=t=>info(r,k,[...t].map(c=>c==='x'?-1:+c+d));return{s,d,full:mk(a)||mk(b),easy:mk(b)}}).sort((a,b)=>a.d-b.d)}
+function caged(r,q){const k=cfam(q),sh=shift(cT)||0;return Object.entries(CG[k]).map(([s,[a,b]])=>{const d=mod(r-CR[s]-sh,12),mk=t=>info(r,k,[...t].map(c=>c==='x'?-1:+c+d));return{s,d,full:mk(a)||mk(b),easy:mk(b)}}).sort((a,b)=>a.d-b.d)}
 
 /* Diagrama do acorde */
-function dia(x){const W=162,sx=34,g=22,fy=30,rh=27,mx=Math.max(...x.fr),lo=mx<=4?1:x.m,R=Math.max(4,mx-lo+1),X=s=>sx+s*g,Y=f=>fy+(f-lo+.5)*rh,N=nm(x.r,x.q),h=[];
+function dia(x){const W=162,sx=34,g=22,fy=30,rh=27,mx=Math.max(...x.fr),lo=mx<=4?1:x.m,R=Math.max(4,mx-lo+1),T=x.T,X=s=>sx+(st.left?5-s:s)*g,Y=f=>fy+(f-lo+.5)*rh,N=nm(x.r,x.q),h=[];
  for(let i=0;i<=R;i++)h.push(`<path d="M${sx} ${fy+i*rh}h${g*5}" stroke="var(--${i?'line':'ink'})" stroke-width="${!i&&lo===1?5:1.5}"/>`);
  for(let s=0;s<6;s++)h.push(`<path d="M${X(s)} ${fy}v${R*rh}" stroke="var(--line)" stroke-width="${2.4-s*.25}"/>`);
  if(lo>1)h.push(`<text x="11" y="${Y(lo)}" fill="var(--ink)">${lo}</text>`);
- if(x.bar)h.push(`<rect x="${X(x.bar.a)-10}" y="${Y(x.bar.f)-10}" width="${(x.bar.b-x.bar.a)*g+20}" height="20" rx="10" fill="var(--ink)"/>`);
+ if(x.bar)h.push(`<rect x="${Math.min(X(x.bar.a),X(x.bar.b))-10}" y="${Y(x.bar.f)-10}" width="${(x.bar.b-x.bar.a)*g+20}" height="20" rx="10" fill="var(--ink)"/>`);
  x.fr.forEach((f,s)=>{const pc=(T[s]+f)%12,l=v.lab==='d'?x.fg[s]:v.lab==='n'?N[pc]:deg(x.r,x.q,pc),root=f>=0&&pc===x.r;
   if(f<0)h.push(`<path d="M${X(s)-4} 10l8 8m0-8l-8 8" stroke="var(--soft)" stroke-width="2"/>`);
   else if(!f)h.push(v.lab==='d'?`<circle cx="${X(s)}" cy="14" r="5" fill="${root?'var(--red)':'none'}" stroke="var(--ink)" stroke-width="1.800"/>`:`<text x="${X(s)}" y="14" fill="var(--ink)">${l}</text>`);
@@ -81,8 +83,8 @@ const title=x=>cname(x.r,x.q)+(x.inv?'/'+nm(x.r,x.q)[x.bass]:'');
 const lvl=x=>x.d<3.3?'fácil':x.d<5?'médio':'difícil';
 const code=x=>x.fr.map(f=>f<0?'x':f).join(' ');
 const txt=x=>[lvl(x)[0].toUpperCase()+lvl(x).slice(1),...(x.wide>3?['pestana']:x.wide?['meia pestana']:[]),x.pos?'casa\u00a0'+x.pos:'cordas soltas'].join(', ');
-const isSv=x=>st.chords.some(c=>c.root===x.r&&c.q===x.q&&c.fr.join()===x.fr.join());
-let shown=[],cur=null,seqV=[],more=false,shape=null,jit=0;
+const isSv=x=>st.chords.some(c=>c.root===x.r&&c.q===x.q&&c.fr.join()===x.fr.join()&&(c.T||STD).join()===x.T.join());
+let shown=[],cur=null,more=false;
 function card(x,head,sub){const i=shown.push(x)-1;return`<div class="ch" data-i="${i}"><button data-p="${i}" aria-label="Ouvir ${esc(title(x))}, cordas da grave à aguda: ${code(x)}"><strong>${esc(head||title(x))}</strong>${dia(x)}</button><p>${sub||txt(x)}</p><button class="sv" data-s="${i}" aria-label="Salvar ${esc(title(x))}" aria-pressed="${isSv(x)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg></button></div>`}
 
 /* Som */
@@ -92,13 +94,12 @@ function pluck(m,t,d,vol){const ac=F.ac();
   drv=ac.createGain();drv.gain.value=1.1;const w=ac.createWaveShaper(),l2=ac.createBiquadFilter(),g=ac.createGain();w.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*3.2));w.oversample='2x';l2.frequency.value=3000;g.gain.value=.3;drv.connect(w).connect(l2).connect(g).connect(c)}
  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=cache[m]||(cache[m]=F.sample(m));g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+Math.max(.02,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
  s.connect(g).connect(v.el?drv:bus);s.start(t);s.stop(t+d+.02);F.live.add(s);s.onended=()=>F.live.delete(s)}
-const strum=(x,t,d,gap=.022,vol=.6)=>x.on.forEach((s,i)=>pluck(T[s]+x.fr[s],t+i*gap,Math.max(.1,d-i*gap),vol));
+const strum=(x,t,d,gap=.022,vol=.6)=>x.on.forEach((s,i)=>pluck(x.T[s]+x.fr[s],t+i*gap,Math.max(.1,d-i*gap),vol));
 function hear(x,arp){F.stop();F.audio();strum(x,F.ac().currentTime+.05,2.5,arp?.24:.03)}
-const SP={solo:true,loop:true,state:on=>$('a-neckplay').textContent=on?'Parar':'Ouvir sequência',mark(k){const i=Math.floor(k/4);if(k>=0&&seqV[i]&&(SP.last!==i)){SP.last=i;select(seqV[i],i)}if(k<0)SP.last=-1}};
 
 /* Telas */
 function select(x,i){cur=x;document.querySelectorAll('#a-out .ch').forEach(e=>e.classList.toggle('sel',i!=null?+e.dataset.i===i:shown[e.dataset.i]===x));neck()}
-function neck(){if(!cur)return;const el=$('a-neck'),x=cur,N=nm(x.r,x.q),big=el.clientWidth>700,d=[];
+function neck(){if(!cur)return;const el=$('a-neck'),x=cur,T=x.T,N=nm(x.r,x.q),big=el.clientWidth>700,d=[];
  let lo=0,hi=big?15:6;const mx=Math.max(...x.fr);if(!big&&mx>5){lo=Math.max(0,Math.min(...x.fr.filter(f=>f>0))-2);hi=lo+6}
  for(let s=0;s<6;s++)for(let f=lo;f<=hi;f++){const pc=(T[s]+f)%12,u=x.fr[s]===f;if(N[pc]&&(u||big||(lo&&f>=x.m&&f<=mx)))d.push({s,f,l:v.lab==='g'?deg(x.r,x.q,pc):N[pc],root:pc===x.r,dim:!u})}
  F.drawNeck(el,lo,hi,d,6)}
@@ -109,58 +110,53 @@ function formas(){
  const h=REG.map(([t,a,b])=>{const l=all.filter(x=>x.pos>=a&&x.pos<=b);if(!l.length)return'';any=1;const w=more?l.slice(0,24):l.reduce((p,x)=>{if(p.length<6&&(x.cl||p.every(y=>y.fr.filter((f,s)=>f!==x.fr[s]).length>1)))p.push(x);return p},[]);hid+=l.length-w.length;return`<h2 class="reg">${t}</h2><div class="chs">${w.map(x=>card(x)).join('')}</div>`}).join('');
  const alt=`<div style="margin-top:16px"><p style="color:var(--soft)">Experimente no lugar de ${esc(cname(v.root,v.q))}</p><div class="fil">${Q[v.q].alt.map(a=>`<button data-q="${a}">${esc(cname(v.root,a))}</button>`).join('')}</div></div>`;
  return alt+(any?h:'<p style="margin-top:20px">Não há formas deste acorde com esse filtro. Toque em “Todas” ou “Sem pestana”.</p>')+(hid&&!more?'<div style="margin-top:18px"><button id="a-more">Mostrar mais formas</button></div>':'')}
-function cagedV(){const k=cfam(v.q),c=caged(v.root,v.q),nb=k!==v.q?`<p class="tip" style="margin-top:16px">O CAGED parte do acorde básico, então aqui aparece ${esc(cname(v.root,k))}. Depois acrescente a cor de ${esc(cname(v.root,v.q))} na aba Formas.</p>`:'';
+function cagedV(){if(shift(cT)===null)return'<p class="tip" style="margin-top:16px">O CAGED depende dos intervalos da afinação padrão. Para usá-lo, escolha a afinação padrão, meio tom ou um tom abaixo em Ajustes. A aba Formas funciona em qualquer afinação.</p>';
+ const k=cfam(v.q),c=caged(v.root,v.q),nb=k!==v.q?`<p class="tip" style="margin-top:16px">O CAGED parte do acorde básico, então aqui aparece ${esc(cname(v.root,k))}. Depois acrescente a cor de ${esc(cname(v.root,v.q))} na aba Formas.</p>`:'';
  const ks=k==='m'?'m':k;
  return nb+`<p style="margin-top:16px">O mesmo acorde em cinco lugares. Cada desenho vem de um acorde aberto que você já conhece, deslocado pelo braço. A versão reduzida usa menos cordas.</p>`+c.map(z=>`<h2 class="reg">Forma de ${z.s+ks}${z.d?`, ${z.d} ${z.d>1?'casas':'casa'} acima`:', posição aberta'}</h2><div class="chs">${card(z.full,'Completa')}${z.full.fr.join()===z.easy.fr.join()?'':card(z.easy,'Reduzida')}</div>`).join('')}
 
 const ALIAS={maj7:'7M',M7:'7M','7+':'7M',maj:'',M:'',min:'m',min7:'m7','-':'m','-7':'m7',dim:'°',dim7:'°','º':'°','o':'°','ø':'m7b5','m7(b5)':'m7b5','m7(5-)':'m7b5','m7/5-':'m7b5',aug:'+','(#5)':'+',4:'sus4',sus:'sus4',2:'sus2','(9)':'add9','(add9)':'add9','7(9)':'9','7/9':'9','m7(9)':'m9','m7/9':'m9','m(add9)':'madd9','m(9)':'madd9','7/4':'7sus4','7(4)':'7sus4'};
-function parseCh(s){const m=s.replace(/♯/g,'#').replace(/♭/g,'b').match(/^([A-Ga-g])([#b]?)(.*)$/);if(!m)return null;let q=m[3].replace(/\/[A-G][#b]?$/,'');q=ALIAS[q]??q;return Object.hasOwn(Q,q)?{r:mod(LP[LT.indexOf(m[1].toUpperCase())]+(m[2]==='#')-(m[2]==='b'),12),q}:null}
-const list=()=>v.seq.split(/[\s,|]+/).filter(Boolean).slice(0,16);
-function route(cs){ // caminho de menor movimento da mão entre os acordes
+function parseCh(s){const m=s.replace(/♯/g,'#').replace(/♭/g,'b').match(/^([A-Ga-g])([#b]?)(.*)$/);if(!m)return null;let q=m[3].replace(/\/[A-G][#b]?$/,'');q=ALIAS[q]??q;const sb=s.match(/\/([A-G])([#b♯♭]?)$/),pc=(l,x)=>mod(LP[LT.indexOf(l)]+(x==='#'||x==='♯')-(x==='b'||x==='♭'),12);return Object.hasOwn(Q,q)?{r:mod(LP[LT.indexOf(m[1].toUpperCase())]+(m[2]==='#')-(m[2]==='b'),12),q,...(sb?{b:pc(sb[1],sb[2])}:{})}:null}
+function route(cs,{reg=1,sp=true,jit=0}={}){ // caminho de menor movimento da mão entre os acordes
  const move=(a,b)=>Math.abs((a.pos||1)-(b.pos||1))*.7+a.fr.reduce((t,f,s)=>t+(f<0||b.fr[s]<0?.5:Math.min(4,Math.abs(f-b.fr[s]))*.25),0);
- const L=cs.map(c=>{let l=voicings(c.r,c.q).filter(x=>x.on.length>3&&!(v.sp&&x.wide));if(!l.length)l=voicings(c.r,c.q);
-  return l.map(x=>({x,c:x.cost*.6+(x.inv?.8:0)+Math.abs((x.pos||1)-v.reg)*1.3+(jit?Math.random()*jit:0)})).sort((a,b)=>a.c-b.c).slice(0,40)});
+ const L=cs.map(c=>{let l=voicings(c.r,c.q).filter(x=>x.on.length>3&&!(sp&&x.wide));if(!l.length)l=voicings(c.r,c.q);
+  if(c.b!=null&&c.b!==c.r){const w=l.filter(x=>x.bass===c.b);if(w.length)l=w.map(x=>({...x,cost:x.cost-3}))}
+  return l.map(x=>({x,c:x.cost*.6+(x.inv?.8:0)+Math.abs((x.pos||1)-reg)*1.3+(jit?Math.random()*jit:0)})).sort((a,b)=>a.c-b.c).slice(0,40)});
  let prev=L[0].map(n=>({c:n.c,p:[n.x]}));
  for(const l of L.slice(1))prev=l.map(n=>{let b=null,bc=1e9;for(const p of prev){const c=p.c+move(p.p.at(-1),n.x);if(c<bc){bc=c;b=p}}return{c:bc+n.c,p:[...b.p,n.x]}});
  return prev.reduce((a,b)=>a.c<b.c?a:b).p}
 const OPEN={'':[0,2,4,7,9],m:[9,4,2],7:[0,2,4,7,9,11],m7:[9,4,2],'7M':[0,2,7,9],sus2:[2,9],sus4:[2,4,9],add9:[0,7]};
-function capo(cs){const ok=(c,k)=>(OPEN[c.q]||[]).includes(mod(c.r-k,12));if(cs.every(c=>ok(c,0)))return'';for(let k=1;k<8;k++)if(cs.every(c=>ok(c,k)))return`<p class="tip" style="margin-top:16px"><b>Com capotraste na casa ${k}</b>, você toca só com acordes abertos: ${esc(cs.map(c=>cname(mod(c.r-k,12),c.q)).join('  '))}</p>`;return''}
-function seqVw(){const w=list(),cs=w.map(parseCh),bad=w.filter((_,i)=>!cs[i]);if(!w.length||bad.length){seqV=[];return`<p class="tip" style="margin-top:16px">${bad.length?'Não reconheci: '+esc(bad.join(', '))+'. ':''}Escreva os acordes como em: C G Am F7M Bm7 D/F#</p>`}
- seqV=route(cs);const sl=w.some(x=>/\/[A-G]/.test(x));
- return`<p style="margin-top:16px">Formas escolhidas para a mão andar pouco. Cada acorde dura um compasso.${sl?' O baixo indicado depois da barra não é considerado.':''}</p>`+capo(cs)+`<div class="chs">${seqV.map(x=>card(x)).join('')}</div>`}
-function salvosV(){const l=st.chords.map(c=>info(c.root,c.q,c.fr)).filter(Boolean);return l.length?`<div class="chs">${l.map(x=>card(x)).join('')}</div>`:'<p style="margin-top:16px">Nenhum acorde salvo ainda. Toque em “Salvar” abaixo de um diagrama para montar seu repertório.</p>'}
+// casa do capotraste que deixa todos os acordes abertos (0 = já são, -1 = nenhuma)
+function capo(cs){for(let k=0;k<8;k++)if(cs.every(c=>(OPEN[c.q]||[]).includes(mod(c.r-k,12))))return k;return-1}
+function salvosV(){const l=st.chords.map(c=>info(c.root,c.q,c.fr,c.T||STD)).filter(Boolean);return l.length?`<div class="chs">${l.map(x=>card(x)).join('')}</div>`:'<p style="margin-top:16px">Nenhum acorde salvo ainda. Toque em “Salvar” abaixo de um diagrama para montar seu repertório.</p>'}
+// Ritmos: usa a forma escolhida em Formas quando é o mesmo acorde
+function ritmosV(){const x=cur&&cur.r===v.root&&cur.q===v.q&&cur.on.length>3?cur:voicings(v.root,v.q).find(x=>x.on.length>3&&!x.wide)||voicings(v.root,v.q)[0];return`<div class="chs">${card(x)}</div>`}
 function render(keep){
- const w=v.view;shown=[];$('a-pick').hidden=w==='seq'||w==='salvos';$('a-seqbox').hidden=w!=='seq';$('a-again').hidden=$('a-sp').hidden=w!=='seq';$('a-arp').hidden=w==='seq';$('a-fil').hidden=w!=='formas';
- document.querySelectorAll('#a-seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===w));$('a-sp').setAttribute('aria-pressed',v.sp);$('a-el').setAttribute('aria-pressed',v.el);
- $('a-root').innerHTML=KM.map((_,r)=>`<option value="${r}">${pretty(rn(r,v.q))}</option>`).join('');$('a-root').value=v.root;$('a-q').value=v.q;$('a-lab').value=v.lab;$('a-reg').value=v.reg;
+ if(!['formas','caged','ritmos','salvos'].includes(v.view))v.view='formas';
+ const w=v.view;shown=[];$('a-pick').hidden=w==='salvos';$('a-ritbox').hidden=w!=='ritmos';$('a-arp').hidden=w==='ritmos';$('a-fil').hidden=w!=='formas';
+ document.querySelectorAll('#a-seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===w));$('a-el').setAttribute('aria-pressed',v.el);
+ $('a-root').innerHTML=KM.map((_,r)=>`<option value="${r}">${pretty(rn(r,v.q))}</option>`).join('');$('a-root').value=v.root;$('a-q').value=v.q;$('a-lab').value=v.lab;
  $('a-fil').innerHTML=FIL.map(f=>`<button data-f="${f[0]}" aria-pressed="${f[0]===v.f}">${f[1]}</button>`).join('');
- $('a-neckplay').textContent=w==='seq'?'Ouvir sequência':'Ouvir';
- $('a-out').innerHTML={formas,caged:cagedV,seq:seqVw,salvos:salvosV}[w]();
- const same=keep&&cur&&shown.find(x=>x.fr.join()===cur.fr.join()&&x.r===cur.r&&x.q===cur.q);select(same||shown[0]||cur||voicings(v.root,v.q)[0]);save()}
-const go=k=>{if(F.P.pl===SP)F.stop();render(k)};
+ $('a-out').innerHTML={formas,caged:cagedV,ritmos:ritmosV,salvos:salvosV}[w]();
+ const same=keep&&cur&&shown.find(x=>x.fr.join()===cur.fr.join()&&x.r===cur.r&&x.q===cur.q);select(same||shown[0]||cur||voicings(v.root,v.q)[0]);$('a-neckplay').textContent=w==='ritmos'?'Ouvir ritmo':'Ouvir';F.ritView?.();save()}
+const go=k=>{if(F.P.pl)F.stop();render(k)};
 $('a-q').innerHTML=QO.map(q=>`<option value="${q}">${q?pretty(q)+', ':''}${Q[q].n}</option>`).join('');
-const PRE=['G D Em C','C G Am F','Am F C G','F Bb C7 F','Bm G D A','Dm7 G7 C7M A7','E B C#m A','Cm Ab Eb Bb'];
-$('a-pre').innerHTML='<option value="">Escolher</option>'+PRE.map(p=>`<option>${p}</option>`).join('');
-$('a-seq').value=v.seq;F.bpmRow('a',SP);
 $('a-seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){v.view=b.dataset.v;more=false;go()}};
 $('a-root').onchange=e=>{v.root=+e.target.value;more=false;go()};$('a-q').onchange=e=>{v.q=e.target.value;more=false;go()};
-$('a-lab').onchange=e=>{v.lab=e.target.value;const p=seqV;if(v.view==='seq'){const s=cur;shown=[];document.querySelectorAll('#a-out .chs').forEach(d=>d.innerHTML=p.map(x=>card(x)).join(''));select(s);save()}else render(1)};
+$('a-lab').onchange=e=>{v.lab=e.target.value;render(1)};
 $('a-fil').onclick=e=>{const b=e.target.closest('[data-f]');if(b){v.f=b.dataset.f;more=false;go()}};
-let deb;$('a-seq').oninput=e=>{v.seq=e.target.value;$('a-pre').value='';clearTimeout(deb);deb=setTimeout(()=>{jit=0;go()},350)};
-$('a-pre').onchange=e=>{if(e.target.value){v.seq=$('a-seq').value=e.target.value;jit=0;go()}};
-$('a-reg').onchange=e=>{v.reg=+e.target.value;jit=0;go()};$('a-sp').onclick=()=>{v.sp=!v.sp;go()};$('a-again').onclick=()=>{jit=5;go()};
 $('a-el').onclick=()=>{v.el=!v.el;$('a-el').setAttribute('aria-pressed',v.el);save()};
 $('a-arp').onclick=()=>cur&&hear(cur,1);
-$('a-neckplay').onclick=()=>{if(v.view!=='seq')return cur&&hear(cur);if(F.P.pl===SP)return F.stop();if(!seqV.length)return toast('Escreva os acordes primeiro.');
- SP.last=-1;SP.ph={bars:seqV.length,notes:seqV.flatMap((x,i)=>[0,4,8,12].map(t=>({t:i*16+t,d:4,s:0,f:0,a:'',fn:(at,d)=>strum(x,at,d+.03,.014,t?.42:.62)})))};F.play(SP)};
+$('a-neckplay').onclick=()=>{if(!cur)return;if(v.view==='ritmos')F.ritPlay();else hear(cur)};
 $('a-out').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{p,s,q}=b.dataset;
  if(b.id==='a-more'){more=true;return render(1)}
  if(q!=null){v.q=q;more=false;return go()}
  if(p!=null){select(shown[p],+p);hear(shown[p])}
- if(s!=null){const x=shown[s],i=st.chords.findIndex(c=>c.root===x.r&&c.q===x.q&&c.fr.join()===x.fr.join());
-  if(i>=0){const[c]=st.chords.splice(i,1);toast('Acorde retirado dos salvos.','Desfazer',()=>{st.chords.splice(i,0,c);go(1)})}else{st.chords.push({root:x.r,q:x.q,fr:x.fr});toast('Acorde salvo.')}
+ if(s!=null){const x=shown[s],i=st.chords.findIndex(c=>c.root===x.r&&c.q===x.q&&c.fr.join()===x.fr.join()&&(c.T||STD).join()===x.T.join());
+  if(i>=0){const[c]=st.chords.splice(i,1);toast('Acorde retirado dos salvos.','Desfazer',()=>{st.chords.splice(i,0,c);go(1)})}else{st.chords.push({root:x.r,q:x.q,fr:x.fr,...(x.T.join()===STD.join()?{}:{T:x.T})});toast('Acorde salvo.')}
   save();if(v.view==='salvos')render(1);else{const on=isSv(x);b.setAttribute('aria-pressed',on)}}};
-Object.assign(F,{Q,voicings,caged,info,hand,parseCh,route,T,rchords:render});
+Object.assign(F,{Q,voicings,caged,info,hand,parseCh,chRoute:route,capo,rchords:render,rn,cname,nm,deg,dia,title,txt,lvl,strum,pluck,hear,getCur:()=>cur,GT:()=>cT});
+F.onins.push(()=>{cT=F.tunOf('g');render()});
 F.hooks.push(()=>{if(!$('acordes').hidden){if(v.view==='salvos')render(1);else neck()}});
 render();
 }

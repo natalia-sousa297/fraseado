@@ -2,10 +2,14 @@
 
 Aplicativo web para contrabaixo, violão e guitarra.
 
-- **Gerador:** cria frases de baixo por escala, tom, dificuldade e casa inicial, com som e tablatura.
-- **Biblioteca:** 60 frases prontas em 4 coleções.
-- **Acordes:** formas pelo braço, filtro sem pestana, CAGED e sequências.
-- **Estudo:** mapa da escala, frases salvas e cópia de segurança.
+- **Gerador:** frases para baixo de 4 ou 5 cordas, violão e guitarra, com som e tablatura.
+- **Biblioteca:** 60 frases prontas para baixo em 4 coleções.
+- **Acordes:** formas pelo braço, filtro sem pestana, CAGED e ritmos.
+- **Músicas:** banda de acompanhamento, formas, capotraste, transposição e frase que segue os acordes.
+- **Estudo:** treino do dia, treino de ouvido, afinador, progresso, mapa da escala e cópia de segurança.
+
+Arquivos: `app.js` (base, som e frases), `acordes.js`, `banda.js` (ritmos e músicas), `estudo.js` e `frases.js` (biblioteca).
+Os dados de cada pessoa ficam só no navegador dela.
 
 Site estático, sem etapa de build. Para testar no computador:
 

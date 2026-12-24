@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fraseado baixo e violão</title>
-<meta name="claude:search" content="Aplicativo em português para contrabaixo, violão e guitarra. Gera frases de baixo com som e tablatura, traz 60 frases prontas e mostra várias formas de cada acorde pelo braço, com filtro sem pestana, sistema CAGED, inversões e sequências com formas próximas. Visual limpo, com fundo claro, botões vermelhos e braço de madeira. Gerador de licks e dicionário de acordes.">
+<meta name="claude:search" content="Aplicativo em português para baixo, violão e guitarra. Gera frases com som e tablatura, traz 60 frases prontas, formas de acordes pelo braço, CAGED, ritmos, músicas com banda de acompanhamento, treino do dia, treino de ouvido, afinador e progresso. Visual limpo, com fundo claro e braço de madeira. Gerador de licks, dicionário de acordes e estúdio de prática.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#151211">
@@ -97,28 +97,43 @@ main>section{scroll-margin-top:200px}
 .fil{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px;margin-inline:-4px}.fil button{flex:none}
 #g-play{display:none}
 @media(min-width:960px){#a-pick,#a-seqbox{max-width:640px}}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}.chart div{border:1px solid var(--line);border-radius:10px;min-height:48px;display:flex;align-items:center;justify-content:space-evenly;gap:4px;font-weight:700;font-size:17px;padding:4px;overflow-wrap:anywhere}.chart span{padding:3px 5px;border-radius:7px}.chart .on{background:var(--red);color:#fff}
+@media(min-width:800px){.chart{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.rg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.rg div{background:var(--tint);border-radius:8px;min-height:62px;display:grid;justify-items:center;align-content:center;font-size:13px;color:var(--soft)}.rg .on{background:var(--sun);color:#2a1512}.rg b{font-size:15px;color:var(--ink);min-height:26px;display:grid;place-items:center}.rg .on b{color:#2a1512}.rg svg{width:22px;height:26px}
+@media(min-width:800px){.rg{grid-template-columns:repeat(16,minmax(0,1fr))}}
+.hub{list-style:none;margin:10px 0 0;padding:0}.hub a{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.hub b{display:block;font-size:18px}.hub span{color:var(--soft);font-size:15px}.hub div{flex:1}.hub a::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2px 2px 0 0;rotate:45deg;margin-right:4px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--link);text-decoration:none;font-weight:600}.back::before{content:"";width:8px;height:8px;border:solid;border-width:0 0 2px 2px;rotate:45deg;margin-right:8px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0;margin:14px 0 22px}.steps button{width:100%;font-size:14px;padding:4px;border-bottom:4px solid transparent}.steps .done{border-color:var(--red)}
+.clock{font-size:56px;font-weight:700;line-height:1;margin-block:18px;font-variant-numeric:tabular-nums}
+.tuner{text-align:center;margin-block:20px}#u-note{font-size:96px;font-weight:700;line-height:1.1}.tuner.ok #u-note{color:light-dark(#1d7a3e,#6fd695)}.tuner p{margin:14px auto}
+.meter{position:relative;height:44px;max-width:420px;margin:8px auto;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/10% 100%,var(--tint);border-radius:10px}.meter::after{content:"";position:absolute;left:calc(50% - 1px);top:-6px;bottom:-6px;width:2px;background:var(--ink)}.meter i{position:absolute;top:5px;bottom:5px;width:8px;margin-left:-4px;left:50%;border-radius:4px;background:var(--red);opacity:0}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:170px;margin-top:14px;text-align:center;font-size:14px}.week div{display:grid;gap:4px;align-content:end;height:100%}.week i{display:block;background:var(--red);border-radius:6px 6px 0 0;min-height:2px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:18px 26px}.big b{display:block;font-size:34px;line-height:1.1}.big span{color:var(--soft);font-size:15px}
+nav a{font-size:13px}
+.right{background:light-dark(#d8f0df,#1f4a2d)!important}.wrong{background:light-dark(#f8d9d4,#5a2019)!important}
 </style>
 </head>
 <body>
 <header>
 <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#c22d20"/><path d="M5 9h24M5 14.5h24M5 20h24M5 25.500h24" stroke="#fff" stroke-width="1.600"/><circle cx="12" cy="20" r="4.500" fill="#ffcb45"/><circle cx="22.500" cy="9" r="4.500" fill="#ffcb45"/></svg>
 <b>Fraseado</b>
-<button class="round" id="theme" aria-label="Alternar tema claro e escuro"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg></button>
+<button class="round" id="gear" aria-label="Ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2.500V5M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M5.300 18.700L7 17M17 7l1.700-1.700"/></svg></button>
 <button class="round" id="help" aria-label="Ajuda"><svg class="i" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.100-1.500 2.300M12 18.500v.01"/></svg></button>
 </header>
 <main>
 <section id="gerador">
- <div class="wood band"><svg class="neck" id="g-neck" role="img" aria-label="Notas da frase no braço do baixo"></svg></div>
+ <div class="wood band"><svg class="neck" id="g-neck" role="img" aria-label="Notas da frase no braço do instrumento"></svg></div>
  <div class="split">
  <div class="panel band">
   <h1>Gerador de frases</h1>
   <div id="g-bpm"></div>
   <div class="grid">
-   <label class="wide">Escala<select id="scale"></select></label>
+   <label>Instrumento<select id="g-ins"></select></label>
+   <label>Escala<select id="scale"></select></label>
    <label>Tonalidade<select id="root"></select></label>
    <label>Dificuldade<select id="level"><option value="0">Iniciante</option><option value="1">Intermediário</option><option value="2">Avançado</option></select></label>
    <button class="go" id="gen">Gerar variação</button>
-   <button id="g-play2">Ouvir frase</button>
+   <button id="g-play2" data-main>Ouvir frase</button>
   </div>
   <details style="margin-top:8px"><summary>Mais opções</summary><div class="grid">
    <label>Compassos<select id="bars"><option>1</option><option>2</option><option>4</option></select></label>
@@ -132,7 +147,7 @@ main>section{scroll-margin-top:200px}
 </section>
 <section id="biblioteca" hidden>
  <div class="band pad"><h1>60 frases prontas para baixo</h1><div class="cols" id="cols"></div><div id="chips"></div></div>
- <div class="wood band"><svg class="neck" id="l-neck" role="img" aria-label="Notas da frase no braço do baixo"></svg></div>
+ <div class="wood band"><svg class="neck" id="l-neck" role="img" aria-label="Notas da frase no braço do instrumento"></svg></div>
  <div class="panel band" style="padding-block:0"><div id="l-bpm"></div></div>
  <div class="player band" id="l-player"></div>
 </section>
@@ -140,42 +155,92 @@ main>section{scroll-margin-top:200px}
  <div class="wood band"><svg class="neck" id="a-neck" role="img" aria-label="Notas do acorde no braço do violão"></svg></div>
  <div class="panel band">
   <h1 style="margin-bottom:14px">Acordes</h1>
-  <div class="seg" id="a-seg"><button data-v="formas">Formas</button><button data-v="caged">CAGED</button><button data-v="seq">Sequência</button><button data-v="salvos">Salvos</button></div>
+  <div class="seg" id="a-seg"><button data-v="formas">Formas</button><button data-v="caged">CAGED</button><button data-v="ritmos">Ritmos</button><button data-v="salvos">Salvos</button></div>
   <div class="grid" id="a-pick"><label>Acorde<select id="a-root"></select></label><label>Tipo<select id="a-q"></select></label></div>
-  <div id="a-seqbox" class="stackd">
-   <label>Acordes da música, separados por espaço<input type="text" id="a-seq" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
-   <div class="grid"><label>Exemplos<select id="a-pre"></select></label><label>Região do braço<select id="a-reg"><option value="1">Casas 0 a 4</option><option value="5">Casas 4 a 8</option><option value="9">Casas 8 a 12</option></select></label></div>
-   <div id="a-bpm"></div>
-  </div>
-  <div class="row" style="margin-top:14px"><button class="go" id="a-neckplay">Ouvir</button><button id="a-arp">Dedilhar</button><button id="a-again">Outra sugestão</button><button id="a-sp" aria-pressed="true">Sem pestana</button></div>
+  <div id="a-ritbox" class="stackd" style="margin-top:14px"><label>Ritmo<select id="a-rit"></select></label><div id="a-ritg"></div><p id="a-ritt"></p><div id="a-bpm"></div></div>
+  <div class="row" style="margin-top:14px"><button class="go" id="a-neckplay" data-main>Ouvir</button><button id="a-arp">Dedilhar</button></div>
   <details style="margin-top:4px"><summary>Mais opções</summary><div class="opts"><label>Mostrar nos diagramas<select id="a-lab"><option value="d">Dedos</option><option value="n">Notas</option><option value="g">Graus</option></select></label><button id="a-el" aria-pressed="false" style="align-self:end">Som de guitarra</button></div></details>
  </div>
  <div class="band"><div class="fil" id="a-fil"></div>
   <div id="a-out" aria-live="off"></div></div>
 </section>
-<section id="estudo" hidden>
- <div class="band" style="padding-block:16px 20px"><h1>Área de estudo</h1></div>
- <div class="band">
-  <h2>Mapa da escala</h2>
-  <div class="opts" style="margin-block:14px"><label>Escala<select id="m-scale"></select></label><label>Tonalidade<select id="m-root"></select></label></div>
-  <div class="scroll" tabindex="0" aria-label="Braço do baixo, da corda solta à casa 12"><svg class="neck" id="m-neck" style="min-width:680px" role="img" aria-label="Notas da escala no braço"></svg></div>
-  <div class="row" style="margin-top:12px"><button class="go" id="m-play">Ouvir escala</button><button id="m-deg" aria-pressed="false">Mostrar graus</button><button id="m-gen">Gerar frase nesta escala</button></div>
+<section id="musicas" hidden>
+ <div class="band pad">
+  <div class="row" style="justify-content:space-between"><h1>Músicas</h1><button id="s-new">Nova</button></div>
+  <label id="s-pickl" style="margin-top:14px">Minhas músicas<select id="s-pick"></select></label>
+  <div class="stackd" style="margin-top:14px">
+   <label>Nome<input type="text" id="s-name" maxlength="80" autocomplete="off"></label>
+   <label>Acordes<textarea id="s-seq" rows="2" autocapitalize="off" autocomplete="off" spellcheck="false" aria-describedby="s-hint"></textarea></label>
+   <p id="s-hint" style="font-size:15px;color:var(--soft)">Um acorde por compasso: <b>G D Em C</b>. Para dividir compassos, use barras: <b>G D | Em | C D</b></p>
+  </div>
+  <div id="s-chart" class="chart"></div>
+  <div class="row" style="margin-top:14px"><button class="go" id="s-play" data-main>Tocar com a banda</button><button id="s-save">Salvar</button></div>
+  <div id="s-bpm"></div>
+  <div class="opts"><label>Ritmo<select id="s-rit"></select></label><label>Região das formas<select id="s-reg"><option value="1">Casas 0 a 4</option><option value="5">Casas 4 a 8</option><option value="9">Casas 8 a 12</option></select></label></div>
+  <div class="row" style="margin-top:12px" id="s-mix"></div>
+  <div class="row" style="margin-top:12px"><span style="font-weight:600">Tom</span><button id="s-dn" aria-label="Baixar meio tom">−</button><output id="s-key" style="min-width:44px;text-align:center;font-weight:700"></output><button id="s-up" aria-label="Subir meio tom">+</button><label class="row" style="flex-wrap:nowrap">Capotraste<select id="s-capo" style="margin:0"></select></label></div>
+  <p id="s-capot" class="tip" style="margin-top:12px" hidden></p>
+  <h2 class="reg">Formas dos acordes</h2><div class="row" style="margin-top:8px"><button id="s-sp">Sem pestana</button></div><div class="chs" id="s-chs"></div>
+  <h2 class="reg">Frase que segue os acordes</h2>
+  <div class="opts" style="margin-top:10px"><label>Instrumento<select id="s-ins"></select></label><label>Dificuldade<select id="s-lv"><option value="0">Iniciante</option><option value="1">Intermediário</option><option value="2">Avançado</option></select></label></div>
+  <div class="row" style="margin-block:12px"><button id="s-gen">Gerar outra frase</button><button id="s-cp">Copiar tablatura</button></div>
+  <svg class="tab" id="s-tab" role="img" aria-label="Tablatura da frase"></svg>
+  <details style="margin-top:14px"><summary>Letra e anotações</summary><label>Cole a cifra ou escreva o que quiser<textarea id="s-text" rows="10" style="font-family:ui-monospace,monospace;font-size:16px;white-space:pre;overflow-x:auto" spellcheck="false"></textarea></label><div class="row" style="margin-top:8px"><button id="s-from">Usar os acordes da cifra</button></div></details>
+  <div class="row" style="margin-top:14px"><button id="s-del">Excluir música</button></div>
  </div>
- <div class="band pad"><h2>Frases salvas</h2><p id="empty" style="margin-top:10px">Nenhuma frase salva ainda. Toque em “Salvar” em uma frase do gerador ou da biblioteca para guardá-la aqui.</p><ul class="saved" id="saved"></ul>
- <details style="margin-top:22px"><summary>Cópia de segurança</summary><p>As frases ficam guardadas neste navegador. Copie o código para guardar ou levar a outro aparelho e cole aqui para restaurar.</p><label style="margin-top:10px">Código<textarea id="code" rows="3"></textarea></label><div class="row" style="margin-top:8px"><button id="exp">Copiar código</button><button id="imp">Restaurar do código</button></div></details></div>
 </section>
+<section id="estudo" hidden>
+ <div class="band pad"><h1>Estudo</h1><ul class="hub" id="hub"></ul>
+ <details style="margin-top:22px"><summary>Cópia de segurança</summary><p>Frases, acordes, músicas e progresso ficam guardados só neste navegador. Copie o código para guardar ou levar a outro aparelho e cole aqui para restaurar.</p><label style="margin-top:10px">Código<textarea id="code" rows="3"></textarea></label><div class="row" style="margin-top:8px"><button id="exp">Copiar código</button><button id="imp">Restaurar do código</button></div></details></div>
+</section>
+<section id="treino" hidden><div class="band pad"><a class="back" href="#estudo">Estudo</a><h1>Treino do dia</h1>
+ <ol class="steps" id="t-steps"></ol>
+ <h2 id="t-t"></h2><p id="t-d" style="margin-top:6px"></p>
+ <div class="clock" id="t-clock" role="timer"></div>
+ <div class="row"><button class="go" id="t-go">Começar</button><button id="t-play" data-main>Ouvir</button><button id="t-next">Próxima etapa</button></div>
+ <div id="t-bpm"></div><svg class="tab" id="t-tab" role="img" aria-label="Tablatura"></svg><div class="chs" id="t-chs"></div></div>
+</section>
+<section id="ouvido" hidden><div class="band pad"><a class="back" href="#estudo">Estudo</a><h1>Treino de ouvido</h1>
+ <div class="opts" style="margin-top:14px"><label>O que treinar<select id="e-mode"></select></label></div>
+ <p id="e-q" style="margin-top:20px;font-size:20px;font-weight:600"></p>
+ <div class="row" style="margin-top:12px"><button class="go" id="e-play" data-main>Ouvir</button><button id="e-next" hidden>Próxima</button></div>
+ <div class="grid" id="e-opts" style="margin-top:16px;max-width:560px"></div><p id="e-fb" role="status" style="margin-top:16px;min-height:3em"></p><p id="e-sc" style="color:var(--soft)"></p></div>
+</section>
+<section id="afinador" hidden><div class="band pad"><a class="back" href="#estudo">Estudo</a><h1>Afinador</h1>
+ <div class="tuner"><div id="u-note">–</div><div class="meter" aria-hidden="true"><i id="u-pin"></i></div><p id="u-msg" role="status">Toque em “Ligar microfone” e depois em uma corda por vez.</p></div>
+ <div class="row" style="justify-content:center"><button class="go" id="u-go" data-main>Ligar microfone</button></div>
+ <p style="margin-top:22px"><span id="u-tun"></span>. Toque em uma corda para ouvir a nota de referência.</p><div class="row" id="u-str" style="margin-top:10px"></div>
+ <p style="margin-top:16px;color:var(--soft);font-size:15px">O som é analisado no próprio aparelho e não é gravado nem enviado.</p></div>
+</section>
+<section id="progresso" hidden><div class="band pad"><a class="back" href="#estudo">Estudo</a><h1>Progresso</h1><div id="p-out"></div></div></section>
+<section id="mapa" hidden><div class="band pad"><a class="back" href="#estudo">Estudo</a>
+  <h1>Mapa da escala</h1>
+  <div class="opts" style="margin-block:14px"><label>Escala<select id="m-scale"></select></label><label>Tonalidade<select id="m-root"></select></label></div>
+  <div class="scroll" tabindex="0" aria-label="Braço do instrumento, da corda solta à casa 12"><svg class="neck" id="m-neck" style="min-width:680px" role="img" aria-label="Notas da escala no braço"></svg></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="m-play" data-main>Ouvir escala</button><button id="m-deg" aria-pressed="false">Mostrar graus</button><button id="m-gen">Gerar frase nesta escala</button></div></div>
+</section>
+<section id="salvas" hidden><div class="band pad"><a class="back" href="#estudo">Estudo</a><h1>Frases salvas</h1><p id="empty" style="margin-top:10px">Nenhuma frase salva ainda. Toque em “Salvar” em uma frase do gerador ou da biblioteca para guardá-la aqui.</p><ul class="saved" id="saved"></ul></div></section>
 </main>
 <nav aria-label="Principal">
 <a href="#gerador"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Gerador</a>
 <a href="#biblioteca"><svg class="i" viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M15 4.500l4 15"/></svg>Biblioteca</a>
 <a href="#acordes"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14M5 4v16M9.700 4v16M14.300 4v16M19 4v16M5 12h14M5 20h14"/><circle cx="9.700" cy="8" r="1.600"/><circle cx="14.300" cy="16" r="1.600"/></svg>Acordes</a>
+<a href="#musicas"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg>Músicas</a>
 <a href="#estudo"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>Estudo</a>
 </nav>
+<dialog id="cfg" aria-labelledby="ch"><h2 id="ch" style="margin-bottom:14px">Ajustes</h2><div class="stackd">
+<label>Instrumento das frases<select id="c-ins"></select></label>
+<label>Afinação<select id="c-tn"></select></label>
+<label>Tema<select id="c-theme"><option value="">Igual ao aparelho</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+<button id="c-left" aria-pressed="false">Modo canhoto</button>
+<p style="font-size:15px;color:var(--soft);margin:0">A afinação vale para frases, acordes e afinador. A biblioteca de frases prontas usa sempre baixo de 4 cordas em afinação padrão.</p>
+<button class="go" id="cclose">Pronto</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Como usar</h2>
 <p><b>Gerador.</b> Escolha escala, tom, dificuldade e casa inicial. “Gerar variação” cria outra frase. “Manter ritmo” troca as notas e conserva o ritmo.</p>
-<p><b>Tocar.</b> “Clique” liga o metrônomo e “Contagem” dá um compasso de entrada. Desligue “Som do baixo” para tocar sozinho sobre o clique.</p>
+<p><b>Tocar.</b> “Clique” liga o metrônomo e “Contagem” dá um compasso de entrada. Desligue “Som do instrumento” para tocar sozinho sobre o clique.</p>
 <p><b>Acelerar.</b> A frase se repete e o andamento sobe a cada quatro voltas, até 240 BPM.</p>
-<p><b>Tablatura.</b> As linhas são as cordas G, D, A e E, da mais aguda à mais grave, e o número é a casa. A faixa após o número mostra quanto a nota dura.</p>
+<p><b>Tablatura.</b> Cada linha é uma corda, da mais aguda em cima à mais grave embaixo, e o número é a casa. A faixa após o número mostra quanto a nota dura.</p>
+<p><b>Músicas.</b> Escreva os acordes e o app monta as formas, a banda e uma frase que acompanha a harmonia. Todos os ritmos são em 4/4.</p>
 <p><b>Acordes.</b> Nos diagramas, a corda mais grave fica à esquerda. O × indica corda abafada e o ○, corda solta. Os números são os dedos: 1 indicador, 2 médio, 3 anelar, 4 mínimo.</p>
 <p><b>Símbolos.</b> H: hammer-on. P: pull-off. Linha inclinada: slide. T: trinado. X: nota fantasma, com a corda abafada.</p>
 <button class="go" id="dclose">Entendi</button></dialog>
@@ -183,4 +248,6 @@ main>section{scroll-margin-top:200px}
 <script src="frases.js"></script>
 <script src="app.js"></script>
 <script src="acordes.js"></script>
+<script src="banda.js"></script>
+<script src="estudo.js"></script>
 </body></html>
