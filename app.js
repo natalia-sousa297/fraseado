@@ -139,7 +139,7 @@ function drawNeck(el,lo,hi,dots,N=4){const W=el.clientWidth;if(!W)return;
  for(let f=lo;f<=hi;f++){const X=(f-lo+1)*cw;
   if([3,5,7,9,15,17,19].includes(f))h.push(`<circle cx="${x(f)}" cy="${top+sp*Z/2}" r="6" fill="#d9b9ae" opacity=".5"/>`);
   if(f===12)h.push(`<circle cx="${x(f)}" cy="${top+sp*.5}" r="6" fill="#d9b9ae" opacity=".5"/><circle cx="${x(f)}" cy="${top+sp*(Z-.5)}" r="6" fill="#d9b9ae" opacity=".5"/>`);
-  if(f<hi)h.push(`<rect x="${X-(f?1.5:3)}" y="4" width="${f?3:6}" height="${sp*Z+32}" fill="${f?'#a88a80':'#fff4e6'}"/>`);
+  if(f<hi)h.push(`<rect x="${X-(f?1.5:3)}" y="4" width="${f?3:6}" height="${sp*Z+32}" fill="${f?'#8d6f66':'var(--soft)'}"/>`);
   h.push(`<text class="num" x="${x(f)}" y="${H-7}">${f||'solta'}</text>`)}
  for(let s=0;s<N;s++)h.push(`<rect x="0" y="${y(s)-(4.5-s*3/Z)/2}" width="${W}" height="${4.5-s*3/Z}" fill="#d8cfca"/>`);
  for(const d of dots)h.push(`<g data-k="${d.s}-${d.f}" opacity="${d.dim?.5:1}"><circle cx="${x(d.f)}" cy="${y(d.s)}" r="${d.dim?10:13}" fill="${d.dim?'#c9a89d':d.root?'#ff8a78':'#ffcb45'}"/>${d.dim?'':`<text x="${x(d.f)}" y="${y(d.s)+1}">${d.l}</text>`}</g>`);
@@ -168,7 +168,7 @@ function ascii(ph){const o=[keyName(ph.scale,ph.root)+' - '+SC[ph.scale].n];
 const rootOpts=sc=>KM.map((_,r)=>`<option value="${r}">${keyName(sc,r)}${sc==='min'||sc==='pmin'?` (${pretty(KJ[(r+3)%12])})`:''}</option>`).join('');
 
 /* ---------- Componente: frase com braço, tablatura e controles ---------- */
-const TOG=[['click','Clique'],['loop','Repetir'],['count','Contagem'],['bass','Som do baixo']],players=[],hooks=[];
+const TOG=[['click','Clique'],['loop','Repetir'],['count','Contagem'],['bass','Som do baixo']],players=[],hooks=[],tg=([k,n])=>`<button data-tog="${k}">${n}</button>`;
 function bpmRow(id,pl){
  Object.assign(pl,{bpm:()=>st.bpm[id],setBpm(v){v=Math.max(40,Math.min(240,Math.round(v)));st.bpm[id]=v;$(id+'-r').value=v;$(id+'-o').textContent=v+' BPM';save()}});
  $(id+'-bpm').innerHTML=`<div class="bpm"><output id="${id}-o" for="${id}-r"></output><button id="${id}-dn" aria-label="Diminuir 5 BPM">−</button><input type="range" id="${id}-r" min="40" max="240" aria-label="Andamento em BPM"><button id="${id}-up" aria-label="Aumentar 5 BPM">+</button></div>`;
@@ -177,10 +177,10 @@ function bpmRow(id,pl){
 function player(id,onChange){
  const pl={ph:null};bpmRow(id,pl);
  $(id+'-player').innerHTML=`<div class="head"><h2 id="${id}-t"></h2><p id="${id}-s"></p></div>
- <div class="row"><button class="go" id="${id}-play">Ouvir frase</button>${TOG.map(([k,n])=>`<button data-tog="${k}">${n}</button>`).join('')}</div>
+ <div class="row"><button class="go" id="${id}-play">Ouvir frase</button>${TOG.slice(0,2).map(tg).join('')}<button id="${id}-sv">Salvar</button></div>
  <svg class="tab" id="${id}-tab" role="img" aria-label="Tablatura"></svg><div class="notes" id="${id}-n"></div><p class="tip" id="${id}-tip" hidden></p>
- <div class="opts"><label>Transpor frase<select id="${id}-tr"></select></label><label>Acelerar a cada 4 voltas<select id="${id}-ac" data-train><option value="0">Desligado</option><option value="2">+2 BPM</option><option value="5">+5 BPM</option><option value="10">+10 BPM</option></select></label></div>
- <div class="row"><button id="${id}-sv">Salvar</button><button id="${id}-cp">Copiar tablatura</button></div>`;
+ <details><summary>Mais opções</summary><div class="opts"><label>Transpor frase<select id="${id}-tr"></select></label><label>Acelerar a cada 4 voltas<select id="${id}-ac" data-train><option value="0">Desligado</option><option value="2">+2 BPM</option><option value="5">+5 BPM</option><option value="10">+10 BPM</option></select></label></div>
+ <div class="row">${TOG.slice(2).map(tg).join('')}<button id="${id}-cp">Copiar tablatura</button></div></details>`;
  pl.toggle=()=>P.pl===pl?stop():play(pl);$(id+'-play').onclick=pl.toggle;
  pl.state=on=>{for(const b of[$(id+'-play'),id==='g'&&$('g-play2')])if(b)b.textContent=on?'Parar':'Ouvir frase'};
  pl.mark=k=>{const n=pl.ph.notes[k];document.querySelectorAll(`#${id}-tab .on,#${id}-neck .on`).forEach(e=>e.classList.remove('on'));if(n){$(id+'-tab').querySelector(`[data-i="${k}"]`)?.classList.add('on');if(n.a!=='x')$(id+'-neck').querySelector(`[data-k="${n.s}-${n.f}"]`)?.classList.add('on')}};

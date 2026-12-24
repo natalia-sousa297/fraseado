@@ -80,10 +80,10 @@ function dia(x){const W=162,sx=34,g=22,fy=30,rh=27,mx=Math.max(...x.fr),lo=mx<=4
 const title=x=>cname(x.r,x.q)+(x.inv?'/'+nm(x.r,x.q)[x.bass]:'');
 const lvl=x=>x.d<3.3?'fácil':x.d<5?'médio':'difícil';
 const code=x=>x.fr.map(f=>f<0?'x':f).join(' ');
-const txt=x=>[x.wide>3?'Pestana':x.wide?'Meia pestana':'Sem pestana',lvl(x),x.pos?'casa\u00a0'+x.pos:'cordas soltas'].join(', ');
+const txt=x=>[lvl(x)[0].toUpperCase()+lvl(x).slice(1),...(x.wide>3?['pestana']:x.wide?['meia pestana']:[]),x.pos?'casa\u00a0'+x.pos:'cordas soltas'].join(', ');
 const isSv=x=>st.chords.some(c=>c.root===x.r&&c.q===x.q&&c.fr.join()===x.fr.join());
 let shown=[],cur=null,seqV=[],more=false,shape=null,jit=0;
-function card(x,head,sub){const i=shown.push(x)-1;return`<div class="ch" data-i="${i}"><button data-p="${i}" aria-label="Ouvir ${esc(title(x))}, cordas da grave à aguda: ${code(x)}"><strong>${esc(head||title(x))}</strong>${dia(x)}</button><p>${sub||txt(x)}</p><button class="sv" data-s="${i}" aria-pressed="${isSv(x)}">${isSv(x)?'Salvo':'Salvar'}</button></div>`}
+function card(x,head,sub){const i=shown.push(x)-1;return`<div class="ch" data-i="${i}"><button data-p="${i}" aria-label="Ouvir ${esc(title(x))}, cordas da grave à aguda: ${code(x)}"><strong>${esc(head||title(x))}</strong>${dia(x)}</button><p>${sub||txt(x)}</p><button class="sv" data-s="${i}" aria-label="Salvar ${esc(title(x))}" aria-pressed="${isSv(x)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg></button></div>`}
 
 /* Som */
 const cache={};let bus,drv;
@@ -107,7 +107,7 @@ const REG=[['Casas 0 a 4',0,4],['Casas 5 a 8',5,8],['Casas 9 a 12',9,12]];
 function formas(){
  const f=FIL.find(z=>z[0]===v.f)||FIL[0],all=voicings(v.root,v.q).filter(f[2]);let any=0,hid=0;
  const h=REG.map(([t,a,b])=>{const l=all.filter(x=>x.pos>=a&&x.pos<=b);if(!l.length)return'';any=1;const w=more?l.slice(0,24):l.reduce((p,x)=>{if(p.length<6&&(x.cl||p.every(y=>y.fr.filter((f,s)=>f!==x.fr[s]).length>1)))p.push(x);return p},[]);hid+=l.length-w.length;return`<h2 class="reg">${t}</h2><div class="chs">${w.map(x=>card(x)).join('')}</div>`}).join('');
- const alt=`<div class="tip" style="margin-top:16px"><p><b>Experimente no lugar de ${esc(cname(v.root,v.q))}:</b></p><div class="row" style="margin-top:8px">${Q[v.q].alt.map(a=>`<button data-q="${a}" style="background:var(--bg)">${esc(cname(v.root,a))}</button>`).join('')}</div><p style="margin-top:8px">A troca muda a cor do acorde. Ouça com a melodia antes de decidir.</p></div>`;
+ const alt=`<div style="margin-top:16px"><p style="color:var(--soft)">Experimente no lugar de ${esc(cname(v.root,v.q))}</p><div class="fil">${Q[v.q].alt.map(a=>`<button data-q="${a}">${esc(cname(v.root,a))}</button>`).join('')}</div></div>`;
  return alt+(any?h:'<p style="margin-top:20px">Não há formas deste acorde com esse filtro. Toque em “Todas” ou “Sem pestana”.</p>')+(hid&&!more?'<div style="margin-top:18px"><button id="a-more">Mostrar mais formas</button></div>':'')}
 function cagedV(){const k=cfam(v.q),c=caged(v.root,v.q),nb=k!==v.q?`<p class="tip" style="margin-top:16px">O CAGED parte do acorde básico, então aqui aparece ${esc(cname(v.root,k))}. Depois acrescente a cor de ${esc(cname(v.root,v.q))} na aba Formas.</p>`:'';
  const ks=k==='m'?'m':k;
@@ -159,7 +159,7 @@ $('a-out').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{p,s
  if(p!=null){select(shown[p],+p);hear(shown[p])}
  if(s!=null){const x=shown[s],i=st.chords.findIndex(c=>c.root===x.r&&c.q===x.q&&c.fr.join()===x.fr.join());
   if(i>=0){const[c]=st.chords.splice(i,1);toast('Acorde retirado dos salvos.','Desfazer',()=>{st.chords.splice(i,0,c);go(1)})}else{st.chords.push({root:x.r,q:x.q,fr:x.fr});toast('Acorde salvo.')}
-  save();if(v.view==='salvos')render(1);else{const on=isSv(x);b.setAttribute('aria-pressed',on);b.textContent=on?'Salvo':'Salvar'}}};
+  save();if(v.view==='salvos')render(1);else{const on=isSv(x);b.setAttribute('aria-pressed',on)}}};
 Object.assign(F,{Q,voicings,caged,info,hand,parseCh,route,T,rchords:render});
 F.hooks.push(()=>{if(!$('acordes').hidden){if(v.view==='salvos')render(1);else neck()}});
 render();
