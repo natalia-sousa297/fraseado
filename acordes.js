@@ -88,12 +88,12 @@ let shown=[],cur=null,more=false;
 function card(x,head,sub){const i=shown.push(x)-1;return`<div class="ch" data-i="${i}"><button data-p="${i}" aria-label="Ouvir ${esc(title(x))}, cordas da grave à aguda: ${code(x)}"><strong>${esc(head||title(x))}</strong>${dia(x)}</button><p>${sub||txt(x)}</p><button class="sv" data-s="${i}" aria-label="Salvar ${esc(title(x))}" aria-pressed="${isSv(x)}"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4.500L6 20z"/></svg></button></div>`}
 
 /* Som */
-const cache={};let bus,drv;
-function pluck(m,t,d,vol){const ac=F.ac();
- if(!bus){bus=ac.createGain();const lp=ac.createBiquadFilter(),c=ac.createDynamicsCompressor();lp.frequency.value=5200;bus.gain.value=.42;bus.connect(lp).connect(c).connect(ac.destination);
+let bus,drv;
+function pluck(m,t,d,vol){if(F.cap.l)return F.cap.l.push([m,t,d,vol]);const ac=F.ac(),z=F.src(m,v.el?'e':'a');vol*=z.g;
+ if(!bus){bus=ac.createGain();const lp=ac.createBiquadFilter(),c=ac.createDynamicsCompressor();lp.frequency.value=5200;bus.gain.value=.42;bus.connect(lp).connect(c).connect(F.out());
   drv=ac.createGain();drv.gain.value=1.1;const w=ac.createWaveShaper(),l2=ac.createBiquadFilter(),g=ac.createGain();w.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*3.2));w.oversample='2x';l2.frequency.value=3000;g.gain.value=.3;drv.connect(w).connect(l2).connect(g).connect(c)}
- const s=ac.createBufferSource(),g=ac.createGain();s.buffer=cache[m]||(cache[m]=F.sample(m));g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+Math.max(.02,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
- s.connect(g).connect(v.el?drv:bus);s.start(t);s.stop(t+d+.02);F.live.add(s);s.onended=()=>F.live.delete(s)}
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=z.b;s.playbackRate.value=z.r;g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+Math.max(.02,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
+ s.connect(g).connect(v.el?drv:bus);s.start(t,z.o);s.stop(t+d+.02);F.live.add(s);s.onended=()=>F.live.delete(s)}
 const strum=(x,t,d,gap=.022,vol=.6)=>x.on.forEach((s,i)=>pluck(x.T[s]+x.fr[s],t+i*gap,Math.max(.1,d-i*gap),vol));
 function hear(x,arp){F.stop();F.audio();strum(x,F.ac().currentTime+.05,2.5,arp?.24:.03)}
 
@@ -132,13 +132,13 @@ function salvosV(){const l=st.chords.map(c=>info(c.root,c.q,c.fr,c.T||STD)).filt
 // Ritmos: usa a forma escolhida em Formas quando é o mesmo acorde
 function ritmosV(){const x=cur&&cur.r===v.root&&cur.q===v.q&&cur.on.length>3?cur:voicings(v.root,v.q).find(x=>x.on.length>3&&!x.wide)||voicings(v.root,v.q)[0];return`<div class="chs">${card(x)}</div>`}
 function render(keep){
- if(!['formas','caged','ritmos','salvos'].includes(v.view))v.view='formas';
- const w=v.view;shown=[];$('a-pick').hidden=w==='salvos';$('a-ritbox').hidden=w!=='ritmos';$('a-arp').hidden=w==='ritmos';$('a-fil').hidden=w!=='formas';
+ if(!['formas','caged','ritmos','achar','salvos'].includes(v.view))v.view='formas';
+ const w=v.view;shown=[];$('a-pick').hidden=w==='salvos'||w==='achar';$('a-ritbox').hidden=w!=='ritmos';$('a-arp').hidden=w==='ritmos';$('a-fil').hidden=w!=='formas';
  document.querySelectorAll('#a-seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===w));$('a-el').setAttribute('aria-pressed',v.el);
  $('a-root').innerHTML=KM.map((_,r)=>`<option value="${r}">${pretty(rn(r,v.q))}</option>`).join('');$('a-root').value=v.root;$('a-q').value=v.q;$('a-lab').value=v.lab;
  $('a-fil').innerHTML=FIL.map(f=>`<button data-f="${f[0]}" aria-pressed="${f[0]===v.f}">${f[1]}</button>`).join('');
- $('a-out').innerHTML={formas,caged:cagedV,ritmos:ritmosV,salvos:salvosV}[w]();
- const same=keep&&cur&&shown.find(x=>x.fr.join()===cur.fr.join()&&x.r===cur.r&&x.q===cur.q);select(same||shown[0]||cur||voicings(v.root,v.q)[0]);$('a-neckplay').textContent=w==='ritmos'?'Ouvir ritmo':'Ouvir';F.ritView?.();save()}
+ $('a-out').innerHTML={formas,caged:cagedV,ritmos:ritmosV,achar:()=>F.acharV?.()||'',salvos:salvosV}[w]();
+ if(w==='achar'&&F.acharCur){const x=F.acharCur();if(x)select(x);else{cur=null;F.drawNeck($('a-neck'),0,6,[],6)}$('a-neckplay').textContent='Ouvir';return save()}const same=keep&&cur&&shown.find(x=>x.fr.join()===cur.fr.join()&&x.r===cur.r&&x.q===cur.q);select(same||shown[0]||cur||voicings(v.root,v.q)[0]);$('a-neckplay').textContent=w==='ritmos'?'Ouvir ritmo':'Ouvir';F.ritView?.();save()}
 const go=k=>{if(F.P.pl)F.stop();render(k)};
 $('a-q').innerHTML=QO.map(q=>`<option value="${q}">${q?pretty(q)+', ':''}${Q[q].n}</option>`).join('');
 $('a-seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){v.view=b.dataset.v;more=false;go()}};
@@ -148,7 +148,7 @@ $('a-fil').onclick=e=>{const b=e.target.closest('[data-f]');if(b){v.f=b.dataset.
 $('a-el').onclick=()=>{v.el=!v.el;$('a-el').setAttribute('aria-pressed',v.el);save()};
 $('a-arp').onclick=()=>cur&&hear(cur,1);
 $('a-neckplay').onclick=()=>{if(!cur)return;if(v.view==='ritmos')F.ritPlay();else hear(cur)};
-$('a-out').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{p,s,q}=b.dataset;
+$('a-out').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(v.view==='achar'&&F.acharClick(b))return;const{p,s,q}=b.dataset;
  if(b.id==='a-more'){more=true;return render(1)}
  if(q!=null){v.q=q;more=false;return go()}
  if(p!=null){select(shown[p],+p);hear(shown[p])}

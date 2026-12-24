@@ -12,7 +12,7 @@ const okTr=t=>t&&t.d===day()&&t.ins===st.ins&&t.tn===st.tn&&Array.isArray(t.left
 let cur=0,tm=null,last=0;
 function seqPh(ns,scale,root,tun){const n=ns.slice(0,32);return{scale,root,level:st.g.level,bars:Math.ceil(n.length/8),tun,notes:n.map((z,i)=>({t:i*2,d:i===n.length-1?16-(i*2)%16:2,s:z.s,f:z.f,a:''}))}}
 function plan(){if(okTr(st.tr))return;const r=seeded(day()+st.ins),scale=['pmin','pmaj','min','maj'][r(4)],root=r(12),tun=F.tunOf(),L=st.g.level;
- let ph;if(st.ins==='b4'&&st.tn==='std'){const col=r(4),fr=L*5+r(5);ph={...F.parse(COLECOES[col].escala,COLECOES[col].frases[fr]),key:`L${col}-${fr}`}}else ph=F.generate({scale,root,level:L,bars:2,start:-1,tun});
+ let ph;if(st.ins==='b4'&&st.tn==='std'){const col=r(4),fr=L*5+r(5);ph=F.libRow(`L${col}-${fr}`).ph}else if(st.ins==='g'&&st.tn==='std')ph=F.libRow(`V${r(4)}-${L*5+r(5)}`).ph;else ph=F.generate({scale,root,level:L,bars:2,start:-1,tun});
  st.tr={d:day(),ins:st.ins,tn:st.tn,left:[...DUR],scale,root,ph,ch:NOVOS[r(NOVOS.length)],tc:r(TROCAS.length)};save()}
 const T={ph:null,state:on=>$('t-play').textContent=on?'Parar exemplo':'Ouvir',mark(k){document.querySelectorAll('#t-tab .on').forEach(e=>e.classList.remove('on'));const p=T.tab;if(!p||k<0)return;let j=k;if(T.solo){j=-1;p.notes.forEach((n,i)=>{if(n.t<=k&&n.t+n.d>k)j=i})}$('t-tab').querySelector(`[data-i="${j}"]`)?.classList.add('on')}};
 F.bpmRow('t',T);let cards=[];
@@ -88,22 +88,22 @@ $('u-str').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;micOff(
 const ago=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return d};
 function streak(){let n=0,i=st.log[day()]>=60?0:1;while(st.log[day(ago(i))]>=60){n++;i++}return n}
 function progress(){const w=[6,5,4,3,2,1,0].map(i=>({d:ago(i),s:st.log[day(ago(i))]||0})),mx=Math.max(600,...w.map(x=>x.s)),min=s=>s>0&&s<60?'<1':Math.round(s/60),tot=w.reduce((a,x)=>a+x.s,0),all=Object.values(st.log).reduce((a,x)=>a+x,0);
- const b=Object.entries(st.best).map(([k,v])=>{if(k[0]==='L'){const[c,f]=k.slice(1).split('-').map(Number);return COLECOES[c]?.frases[f]&&{k,v,n:`${COLECOES[c].nome}, frase ${f+1}`}}const s=st.saved.find(x=>'S'+x.id===k);return s&&{k,v,n:s.name}}).filter(Boolean).sort((a,b)=>b.v-a.v);
+ const b=Object.entries(st.best).map(([k,v])=>{if(k[0]!=='S'){const x=F.libRow(k);return x&&{k,v,n:x.n}}const s=st.saved.find(x=>'S'+x.id===k);return s&&{k,v,n:s.name}}).filter(Boolean).sort((a,b)=>b.v-a.v);
  const e=Object.entries(st.ear).filter(([k,s])=>EAR[k]&&s.t);
  $('p-out').innerHTML=`<div class="big"><div><b>${streak()}</b><span>${streak()===1?'dia seguido':'dias seguidos'}</span></div><div><b>${min(tot)}</b><span>minutos em 7 dias</span></div><div><b>${min(all)}</b><span>minutos no total</span></div></div>
  <h2>Últimos 7 dias</h2><div class="week">${w.map(x=>`<div><span>${x.s?min(x.s)+' min':''}</span><i style="height:${x.s/mx*110}px"></i><span>${['dom','seg','ter','qua','qui','sex','sáb'][x.d.getDay()]}</span></div>`).join('')}</div>
  <p style="margin-top:12px;color:var(--soft)">Conta o tempo com o som tocando ou com o relógio do treino ligado. Um dia vale para a sequência a partir de 1 minuto.</p>
  <h2 class="reg">Recordes de andamento</h2>${b.length?`<ul class="saved">${b.map(x=>`<li><strong>${esc(x.n)}</strong><strong>${+x.v} BPM</strong><button data-b="${esc(x.k)}">Praticar</button></li>`).join('')}</ul>`:'<p style="margin-top:8px">Nenhum recorde ainda. Em uma frase da biblioteca ou salva, toque em “Consegui neste BPM” quando sair limpa.</p>'}
  <h2 class="reg">Ouvido</h2>${e.length?`<ul class="saved">${e.map(([k,s])=>`<li><strong>${EAR[k].n}</strong><strong>${Math.round(s.o/s.t*100)}%</strong><span>${plural(+s.t,'resposta','respostas')}</span></li>`).join('')}</ul>`:'<p style="margin-top:8px">Responda no treino de ouvido para ver seus acertos aqui.</p>'}`}
-$('p-out').onclick=e=>{const k=e.target.dataset?.b;if(!k)return;if(k[0]==='L'){const[c,f]=k.slice(1).split('-').map(Number);$('cols').children[c].click();$('chips').querySelector(`[data-f="${f}"]`).click();F.L.setBpm(st.best[k]);location.hash='biblioteca'}else{const s=st.saved.find(x=>'S'+x.id===k);if(s){F.openPh({...s.ph,key:k});F.G.setBpm(st.best[k]);location.hash='gerador'}}};
+$('p-out').onclick=e=>{const k=e.target.dataset?.b;if(!k)return;if(k[0]!=='S'){F.openLib(k);F.L.setBpm(st.best[k])}else{const s=st.saved.find(x=>'S'+x.id===k);if(s){F.openPh({...s.ph,key:k});F.G.setBpm(st.best[k]);location.hash='gerador'}}};
 
 /* ---------- Página inicial do estudo ---------- */
 function hub(){plan();const d=st.tr.left.filter(x=>x<=0).length,k=streak();
- $('hub').innerHTML=[['treino','Treino do dia',d===4?'Concluído hoje':d?`${d} de 4 etapas concluídas`:'10 minutos: aquecimento, frase, acorde e trocas'],['ouvido','Treino de ouvido','Maior ou menor, intervalos e tipos de acorde'],['afinador','Afinador',`Pelo microfone, para ${INS[st.ins].n.toLowerCase()}`],['progresso','Progresso',k?plural(k,'dia seguido','dias seguidos')+' de estudo':'Dias de estudo e recordes de andamento'],['mapa','Mapa da escala','Todas as notas no braço, da corda solta à casa 12'],['salvas','Frases salvas',st.saved.length?plural(st.saved.length,'frase guardada','frases guardadas'):'Nenhuma por enquanto']].map(([h,t,s])=>`<li><a href="#${h}"><div><b>${t}</b><span>${s}</span></div></a></li>`).join('')}
+ const[ta,tn]=F.trilha();$('hub').innerHTML=[['aulas','Trilha de aulas',ta>=tn?'Concluída':ta?`${ta} de ${tn} aulas concluídas`:`${tn} aulas, do começo ao avançado`],['treino','Treino do dia',d===4?'Concluído hoje':d?`${d} de 4 etapas concluídas`:'10 minutos: aquecimento, frase, acorde e trocas'],['ouvido','Treino de ouvido','Maior ou menor, intervalos e tipos de acorde'],['afinador','Afinador',`Pelo microfone, para ${INS[st.ins].n.toLowerCase()}`],['gravacoes','Gravações','Ouça você tocando junto com a banda'],['progresso','Progresso',k?plural(k,'dia seguido','dias seguidos')+' de estudo':'Dias de estudo e recordes de andamento'],['mapa','Mapa da escala','Todas as notas no braço, da corda solta à casa 12'],['salvas','Frases salvas',st.saved.length?plural(st.saved.length,'frase guardada','frases guardadas'):'Nenhuma por enquanto']].map(([h,t,s])=>`<li><a href="#${h}"><div><b>${t}</b><span>${s}</span></div></a></li>`).join('')}
 F.onroute.push(v=>{if(v!=='treino')pause();if(v!=='afinador')micOff();if(v==='estudo')hub();if(v==='treino'){plan();const i=st.tr.left.findIndex(x=>x>0);cur=i<0?0:i;stepShow()}if(v==='ouvido')ask();if(v==='afinador')strs();if(v==='progresso')progress()});
 F.onins.push(()=>{pause();const v=now();if(v==='treino'){cur=0;stepShow()}if(v==='afinador')strs();if(v==='estudo')hub()});
 F.hooks.push(drawT);
 addEventListener('pagehide',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)micOff()});
 Object.assign(F,{pitch,streak});
-F.route();
+F.route();F.receive();
 }
